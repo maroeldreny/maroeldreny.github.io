@@ -37,15 +37,11 @@
     top.innerHTML = '<span class="mb-ico">' + GIFT_SVG + '</span><span class="mb-txt"><small>' + C.GIFT_BADGE + '</small><b>' + C.GIFT_LINE + '</b><span>' + C.GIFT_SUB + '</span></span>';
   }
 
-  // ---- Offers page: full cards ----
-  var list = document.getElementById('maro-offers-list');
-  if (list) {
-    banner('maro-gift-banner');
-    OFFERS.forEach(function (o) {
-      var card = el('article', 'mo-card mo-anim');
+  function buildCard(o, lazy) {
+    var card = el('article', 'mo-card mo-anim');
       var fig = el('div', 'mo-img mo-a');
       var img = document.createElement('img');
-      img.src = o.image; img.alt = o.name; img.width = 800; img.height = 1000; img.decoding = 'async';
+      img.src = o.image; img.alt = o.name; img.width = 800; img.height = 1000; img.decoding = 'async'; if (lazy) img.loading = 'lazy';
       fig.appendChild(img);
       card.appendChild(fig);
       var body = el('div', 'mo-body');
@@ -61,8 +57,14 @@
       a.setAttribute('data-offer', o.id);
       body.appendChild(a);
       card.appendChild(body);
-      list.appendChild(card);
-    });
+    return card;
+  }
+
+  // ---- Offers page: full cards ----
+  var list = document.getElementById('maro-offers-list');
+  if (list) {
+    banner('maro-gift-banner');
+    OFFERS.forEach(function (o) { list.appendChild(buildCard(o, false)); });
   }
 
   // ---- Home page: compact block ----
@@ -72,18 +74,9 @@
     var b = el('div', 'mb mb--compact mo-a');
     b.innerHTML = '<span class="mb-ico">' + GIFT_SVG + '</span><span class="mb-txt"><small>' + C.GIFT_BADGE + '</small><b>' + C.GIFT_LINE + '</b></span>';
     wrap.appendChild(b);
-    var grid = el('div', 'mh-grid');
-    OFFERS.forEach(function (o) {
-      var a = el('a', 'mh-card mo-a');
-      a.href = 'offers.html';
-      var im = document.createElement('img');
-      im.src = o.thumb || o.image; im.alt = o.name; im.width = 360; im.height = 450; im.decoding = 'async';
-      a.appendChild(im);
-      a.appendChild(el('span', 'mh-name', o.name));
-      a.appendChild(el('span', 'mh-price', o.price || SURPRISE));
-      grid.appendChild(a);
-    });
-    wrap.appendChild(grid);
+    var stack = el('div', 'mo-list mh-stack');
+    OFFERS.forEach(function (o) { stack.appendChild(buildCard(o, true)); });
+    wrap.appendChild(stack);
     var more = el('a', 'maro-btn maro-btn-primary maro-btn-block mo-a', 'شوف كل العروض');
     more.href = 'offers.html';
     wrap.appendChild(more);

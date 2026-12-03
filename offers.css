@@ -58,3 +58,4 @@
 .mo-round .maro-count-cell { animation: none; background: #fff6f4; border-color: var(--ds-hairline); }
 .mo-round .maro-count-num { color: var(--ds-ink); }
 .mo-round .maro-count-label { color: var(--ds-ink-2); }
+.mh-stack { margin: 0 0 14px; }
