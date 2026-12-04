@@ -31,6 +31,10 @@
 .mo-order { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .mo-order svg { width: 20px; height: 20px; flex: none; color: #fff; }
 .mo-order[aria-disabled="true"] { background: #cfc3bf; pointer-events: none; box-shadow: none; }
+/* Round ended: the offer keeps its written content, the terms stop being offered. */
+.mo-card--ended .mo-img img { filter: grayscale(.4); opacity: .85; }
+.mo-price--ended { color: #9a8f8b; }
+.mo-ended-tag { display: inline-block; margin-inline-start: 8px; padding: 2px 10px; font-size: 13px; font-weight: 800; color: #EA1819; background: #fff0f0; border-radius: 999px; vertical-align: middle; }
 
 /* Home block */
 .mh-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 14px; }
