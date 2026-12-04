@@ -83,30 +83,56 @@
     home.appendChild(wrap);
   }
 
-  // ---- One countdown for the whole offers page ----
+  // ---- Round state: one expiry decision for the whole site ----
+  // The offers page and the home block both read ROUND from offers-data.js and
+  // both call endOffers(), so the round starts and ends in the same place.
+  // window.__NOW__ is a clock hook so the end can be tested without waiting.
+  var ROUND_END = new Date(C.ROUND.start).getTime() + C.ROUND.days * 86400000;
+  function nowMs() { return window.__NOW__ || Date.now(); }
+  function roundEnded() { return nowMs() >= ROUND_END; }
+
+  // Expired terms stop being offered: the order link goes dead and the price is
+  // marked ended. Offer names, specs, prices and dates stay exactly as written.
+  function endOffers() {
+    document.querySelectorAll('.mo-order').forEach(function (btn) {
+      btn.removeAttribute('href');
+      btn.setAttribute('aria-disabled', 'true');
+      btn.classList.add('mo-order--ended');
+      var l = btn.querySelector('.mo-order-label');
+      if (l) l.textContent = 'انتهى العرض';
+    });
+    document.querySelectorAll('.mo-card').forEach(function (card) {
+      card.classList.add('mo-card--ended');
+    });
+    document.querySelectorAll('.mo-price').forEach(function (price) {
+      price.classList.add('mo-price--ended');
+      if (!price.querySelector('.mo-ended-tag')) price.appendChild(el('span', 'mo-ended-tag', 'انتهى العرض'));
+    });
+  }
+
+  // ---- One clock for both pages ----
   var box = document.getElementById('maro-round');
-  if (box) {
-    var end = new Date(C.ROUND.start).getTime() + C.ROUND.days * 86400000;
-    var nums = box.querySelectorAll('.maro-count-num');
-    var pad = function (n) { return String(n).padStart(2, '0'); };
-    var timer;
-    var tick = function () {
-      var diff = Math.max(0, end - (window.__NOW__ || Date.now()));
-      if (diff === 0) {
-        box.innerHTML = '<div class="mo-ended-msg">انتهى العرض</div>';
-        document.querySelectorAll('.mo-order').forEach(function (btn) {
-          btn.removeAttribute('href'); btn.setAttribute('aria-disabled', 'true');
-          var l = btn.querySelector('.mo-order-label'); if (l) l.textContent = 'انتهى العرض';
-        });
-        clearInterval(timer);
-        return;
+  var nums = box ? box.querySelectorAll('.maro-count-num') : null;
+  var pad = function (n) { return String(n).padStart(2, '0'); };
+  var ended = false;
+  var tick = function () {
+    var diff = Math.max(0, ROUND_END - nowMs());
+    if (diff === 0) {
+      if (!ended) {
+        ended = true;
+        if (box) box.innerHTML = '<div class="mo-ended-msg">انتهى العرض</div>';
+        endOffers();
       }
+      clearInterval(timer);
+      return;
+    }
+    if (nums) {
       nums[0].textContent = pad(Math.floor(diff / 86400000));
       nums[1].textContent = pad(Math.floor(diff % 86400000 / 3600000));
       nums[2].textContent = pad(Math.floor(diff % 3600000 / 60000));
       nums[3].textContent = pad(Math.floor(diff % 60000 / 1000));
-    };
-    timer = setInterval(tick, 1000);
-    tick();
-  }
+    }
+  };
+  var timer = setInterval(tick, 1000);
+  tick();
 })();
