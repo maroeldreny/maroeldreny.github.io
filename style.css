@@ -333,3 +333,17 @@ html.maro-anim [data-maro-reveal].maro-revealed {
   .maro-offer-badge,
   .maro-partners-track { animation: none; }
 }
+
+/* Eight tabs: keep every label on one line and nothing clipped on small phones */
+.maro-tab span { white-space: nowrap; }
+@media (max-width: 389px) {
+  .maro-tab { font-size: 10px; }
+  .maro-tabbar { gap: 3px; }
+}
+@media (max-width: 374px) {
+  .maro-tab { font-size: 9.5px; padding: 8px 1px; }
+  .maro-tabbar { gap: 2px; }
+}
+@media (max-width: 339px) {
+  .maro-tab { font-size: 9px; }
+}
