@@ -270,6 +270,14 @@
     return sameDay ? ("النهارده " + fmtTime.format(d)) : (fmtDay.format(d) + " — " + fmtTime.format(d));
   }
 
+  function countLabel(n) {
+    if (!n) return "مفيش رسايل";
+    if (n === 1) return "رسالة واحدة";
+    if (n === 2) return "رسالتين";
+    if (n <= 10) return n + " رسايل";
+    return n + " رسالة";
+  }
+
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -295,7 +303,7 @@
       var card = el("div", "conv");
       var head = el("div", "conv-head");
       head.appendChild(el("span", "conv-time", when(s.last_at, true)));
-      head.appendChild(el("span", "conv-n", s.messages.length + " رسالة"));
+      head.appendChild(el("span", "conv-n", countLabel(s.messages.length)));
       if (s.page) {
         var t = el("span", "tag", s.page);
         head.appendChild(t);
