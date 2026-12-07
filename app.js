@@ -125,3 +125,11 @@
 
 // Shop chat widget, isolated from existing page styles.
 (function(){var frame=document.createElement('iframe');frame.title='مساعد مطابع الدريني';frame.src='/1-maro-chat.html?v=1';frame.setAttribute('allow','clipboard-write');frame.style.cssText='position:fixed;right:0;bottom:90px;width:110px;height:110px;border:0;background:transparent;z-index:9999;color-scheme:normal';document.body.appendChild(frame);function size(open){var mobile=innerWidth<=650;frame.style.bottom=open?(mobile?'76px':'12px'):(mobile?'88px':'76px');frame.style.width=open?(mobile?'100vw':'min(620px,100vw)'):'110px';frame.style.height=open?(mobile?'calc(100dvh - 82px)':'min(730px,calc(100dvh - 24px))'):'110px';}var opened=false;addEventListener('message',function(e){if(e.origin!==location.origin||e.source!==frame.contentWindow||e.data?.type!=='maro-chat-size')return;opened=!!e.data.open;size(opened);});addEventListener('resize',function(){size(opened)});size(false);})();
+
+
+// Send the host page path with every chat message so the log shows where the customer came from.
+(function(){
+function hook(w){try{if(!w||w.__maroPageHook)return;var of=w.fetch;if(!of)return;w.__maroPageHook=1;w.fetch=function(u,init){try{if(init&&typeof init.body==='string'&&String(u).indexOf('/api/chat')>-1){var j=JSON.parse(init.body);j.page=location.pathname;var n={},k;for(k in init){n[k]=init[k]}n.body=JSON.stringify(j);init=n}}catch(e){}return of.call(this,u,init)};}catch(e){}}
+function find(){var fr=document.querySelectorAll('iframe');for(var i=0;i<fr.length;i++){var f=fr[i];if(String(f.src).indexOf('1-maro-chat.html')<0)continue;(function(f){function go(){try{hook(f.contentWindow)}catch(e){}}f.addEventListener('load',go);go();var n=0,iv=setInterval(function(){go();if(++n>40)clearInterval(iv)},250)})(f)}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',find);else find();
+})();
